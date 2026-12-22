@@ -1,6 +1,25 @@
 # OESIS Contracts
 
-Canonical schemas, examples, and contract prose for the [Open Environmental Sensing and Inference System (OESIS)](https://github.com/lumenaut-llc/oesis-program-specs). This repository is the source of truth for the data shapes that flow between OESIS services — nodes, ingest, inference, parcel-platform, and shared-map.
+What should a sensor send, and what will the service accept? This repository pairs machine-readable schemas with examples and plain-language notes for the [Open Environmental Sensing and Inference System](https://github.com/lumenaut-llc/oesis-program-specs).
+
+## Trace one observation
+
+1. Open the [bench-air example](v0.1/examples/node-observation.example.json). Find `observed_at`, the node ID and the temperature reading.
+2. Compare those fields with the [JSON Schema](v0.1/schemas/node-observation.schema.json) and the [observation notes](v0.1/node-observation-schema.md).
+3. Validate the examples before changing a consumer. The [Python runtime](https://github.com/lumenaut-llc/oesis_runtime) carries its own example snapshots.
+
+## Validate the examples
+
+Use an isolated Python environment at the repository root. These versions match the [validation workflow](.github/workflows/validate.yml).
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install jsonschema==4.23.0 referencing==0.35.1
+python3 scripts/validate_examples.py
+```
+
+The [validator](scripts/validate_examples.py) checks v0.1, v1.0, v1.5 and the [bundle](bundles/contracts-bundle/). A successful run ends with `All examples validate against their schemas.`
 
 ## What's in here
 
@@ -27,42 +46,19 @@ Contracts follow the same lane model as the runtime. Canonical examples live her
 
 | Repository | How it consumes contracts |
 |------------|---------------------------|
-| [oesis-runtime](https://github.com/lumenaut-llc/oesis-runtime) | Mirrors examples under `oesis/assets/v*/examples/`; hand-codes validators per lane; parity enforced by `cross_repo_sync_check.py` in oesis-program-specs |
-| [oesis-public-site](https://github.com/lumenaut-llc/oesis-public-site) | Consumes public-safe content via the `public-content-bundle` published by oesis-program-specs |
+| [oesis_runtime](https://github.com/lumenaut-llc/oesis_runtime) | Mirrors examples under `oesis/assets/v*/examples/`; hand-codes validators per lane; parity enforced by `cross_repo_sync_check.py` in oesis-program-specs |
 | [oesis-program-specs](https://github.com/lumenaut-llc/oesis-program-specs) | References contracts from architecture, release, and governance docs via absolute GitHub URLs |
 | External downstream | Pulls [`bundles/contracts-bundle/`](bundles/contracts-bundle/) as a pinned snapshot with its own manifest |
 
 See [`CONSUMING.md`](CONSUMING.md) for the full consumer guide — lane selection, validation patterns, sync discipline, and the step-by-step dev loop for adding a new contract.
 
-## Validation
+## License by file type
 
-Quick syntax check of all example payloads:
+The [license matrix](LICENSES.md) and [notice](NOTICE.md) distinguish these materials.
 
-```bash
-find . -name "*.example.json" -exec python3 -m json.tool {} \; >/dev/null
-```
+| Material | License |
+| --- | --- |
+| Schemas and examples matching `*.schema.json` and `*.example.json` | [GNU AGPL v3 or later](LICENSE) |
+| Markdown documentation and contract prose | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
-Full cross-repo consistency check (run from oesis-program-specs):
-
-```bash
-cd ../oesis-program-specs
-make cross-repo-sync
-```
-
-## Sibling repositories
-
-| Repository | What it contains |
-|---|---|
-| [oesis-program-specs](https://github.com/lumenaut-llc/oesis-program-specs) | Architecture, governance, release materials |
-| [oesis-runtime](https://github.com/lumenaut-llc/oesis-runtime) | Python reference services |
-| [oesis-hardware](https://github.com/lumenaut-llc/oesis-hardware) | Sensor node specs, firmware, BOMs |
-| [oesis-public-site](https://github.com/lumenaut-llc/oesis-public-site) | Public preview website |
-
-## License
-
-This repository uses a dual-license model matching the rest of the OESIS program:
-
-- **Schema and example JSON files** (`*.schema.json`, `*.example.json`) — AGPL-3.0
-- **Prose documentation** (`*.md`) — CC BY-SA 4.0
-
-See [`LICENSES.md`](LICENSES.md) for details and [`NOTICE.md`](NOTICE.md) for the release boundary.
+See [OESIS Hardware](https://github.com/lumenaut-llc/oesis-hardware) for device designs. Check [CONTRIBUTING.md](CONTRIBUTING.md) before proposing a schema change.
